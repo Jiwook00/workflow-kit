@@ -1,0 +1,35 @@
+# node-ts
+
+검증: afternoon-store (npm 워크스페이스, NestJS + Vite, Node 22)
+
+PLAYBOOK 5·6·7·8번 장치다.
+
+## 파일
+
+| 파일                        | 복사할 곳                   | 내용                                                      |
+| --------------------------- | --------------------------- | --------------------------------------------------------- |
+| `scripts/check-secrets.mjs` | `scripts/check-secrets.mjs` | 추적 파일(CI) 또는 스테이징된 내용(훅)에서 키 접두사 검색 |
+| `scripts/husky-install.mjs` | `scripts/husky-install.mjs` | 배포·CI 설치에서는 훅 설치를 건너뜀                       |
+| `husky/pre-commit`          | `.husky/pre-commit`         | lint-staged와 시크릿 검사                                 |
+| `eslint.config.mjs`         | `eslint.config.mjs`         | `strictTypeChecked` + 버그를 잡는 규칙                    |
+| `workflows/ci.yml`          | `.github/workflows/ci.yml`  | PR마다 포맷·린트·타입·시크릿·테스트·빌드                  |
+| `package.json.md`           | `package.json`에 합침       | 스크립트와 lint-staged 설정                               |
+| `editorconfig`              | `.editorconfig`             |                                                           |
+
+## 설치
+
+```sh
+npm i -D prettier eslint @eslint/js typescript-eslint globals husky lint-staged
+echo 22 > .nvmrc
+```
+
+`tsconfig`에는 `"strict": true`, `"noUncheckedIndexedAccess": true`를 켠다.
+
+## 기존 프로젝트에 넣을 때
+
+- **먼저 잰다**: `npx eslint .`, `npx prettier --check .`, 엄격 설정을 켰을 때의 건수. 임시 ESLint 설정 파일은 **저장소 안에** 두고 돌린 뒤 지운다. 저장소 밖에 두면 플러그인을 찾지 못한다
+- **기존 위반 정리와 도구 추가는 다른 커밋**으로 한다
+- `eslint.config.mjs`는 한 번에 바꾸지 않는다. 지금 설정에 `no-floating-promises`, `no-misused-promises`부터 하나씩 더한다(PLAYBOOK 8번)
+- 공개된 값(로컬 Supabase 데모 키 등)은 `check-secrets.mjs`의 `allow`에 넣는다
+- React 프로젝트는 `eslint-plugin-react-hooks`, `eslint-plugin-react-refresh`를 그대로 두고 그 위에 더한다
+- Deno 코드(Supabase Edge Function 등)는 ESLint 대상에서 빼고 `deno lint`·`deno check`로 따로 돌린다

@@ -1,0 +1,57 @@
+# PR마다 check를 돈다. main 브랜치 보호에서 이 job(check)을 필수로 건다.
+# 단계 이름은 한국어로 둔다. 실패한 곳이 바로 보인다.
+# 테스트에 DB가 필요하면 services에 postgres를 켜고 DATABASE_URL을 준다(아래 주석).
+# 브라우저 테스트는 stacks/playwright/README.md의 e2e job을 이 파일에 더한다.
+name: ci
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    name: check
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    # services:
+    #   postgres:
+    #     image: postgres:17
+    #     env:
+    #       POSTGRES_PASSWORD: postgres
+    #       POSTGRES_DB: app_test
+    #     ports:
+    #       - 5432:5432
+    #     options: >-
+    #       --health-cmd pg_isready
+    #       --health-interval 5s
+    #       --health-timeout 5s
+    #       --health-retries 10
+    # env:
+    #   DATABASE_URL: postgres://postgres:postgres@localhost:5432/app_test
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci
+      - name: 포맷
+        run: npm run format:check
+      - name: 린트
+        run: npm run lint
+      - name: 타입
+        run: npm run typecheck
+      - name: 시크릿
+        run: npm run check:secrets
+      - name: 테스트
+        run: npm test
+      - name: 빌드
+        run: npm run build
