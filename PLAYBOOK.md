@@ -12,27 +12,28 @@
 
 ## 장치 한눈에
 
-| #   | 장치                       | 검증                                    |
-| --- | -------------------------- | --------------------------------------- |
-| 1   | 지침 파일 하나             | afternoon-store · checkin(#140 진행 중) |
-| 2   | 합격 기준 먼저             | afternoon-store                         |
-| 3   | 실패하는 테스트 먼저       | afternoon-store                         |
-| 4   | 기준·테스트를 지키는 PR    | afternoon-store                         |
-| 5   | 한 명령으로 확인           | afternoon-store                         |
-| 6   | 커밋 전 훅                 | afternoon-store                         |
-| 7   | PR마다 CI, main 보호       | afternoon-store                         |
-| 8   | 엄격한 타입·린트           | afternoon-store · checkin(#147 예정)    |
-| 9   | 실제 DB로 테스트           | afternoon-store · checkin(#144 예정)    |
-| 10  | 외부 서비스는 모의 서버    | afternoon-store                         |
-| 11  | 브라우저 테스트 두 폭      | afternoon-store                         |
-| 12  | 작은 PR                    | afternoon-store                         |
-| 13  | 결정 기록                  | afternoon-store · checkin               |
-| 14  | 배포 묶기                  | afternoon-store · checkin(#139 예정)    |
-| 15  | AI 작성 기록               | afternoon-store · checkin               |
-| 16  | 작업 모델 표기             | checkin                                 |
-| 17  | 운영 반영 경계             | checkin                                 |
-| 18  | 커밋 규칙                  | afternoon-store · checkin               |
-| 19  | 병합 전 다른 에이전트 리뷰 | game-common-server(#27~#29)             |
+| #   | 장치                       | 검증                                           |
+| --- | -------------------------- | ---------------------------------------------- |
+| 1   | 지침 파일 하나             | afternoon-store · checkin(#140 진행 중)        |
+| 2   | 합격 기준 먼저             | afternoon-store                                |
+| 3   | 실패하는 테스트 먼저       | afternoon-store                                |
+| 4   | 기준·테스트를 지키는 PR    | afternoon-store                                |
+| 5   | 한 명령으로 확인           | afternoon-store                                |
+| 6   | 커밋 전 훅                 | afternoon-store                                |
+| 7   | PR마다 CI, main 보호       | afternoon-store                                |
+| 8   | 엄격한 타입·린트           | afternoon-store · checkin(#147 예정)           |
+| 9   | 실제 DB로 테스트           | afternoon-store · checkin(#144 예정)           |
+| 10  | 외부 서비스는 모의 서버    | afternoon-store                                |
+| 11  | 브라우저 테스트 두 폭      | afternoon-store                                |
+| 12  | 작은 PR                    | afternoon-store                                |
+| 13  | 결정 기록                  | afternoon-store · checkin                      |
+| 14  | 배포 묶기                  | afternoon-store · checkin(#139 예정)           |
+| 15  | AI 작성 기록               | afternoon-store · checkin                      |
+| 16  | 작업 모델 표기             | checkin                                        |
+| 17  | 운영 반영 경계             | checkin                                        |
+| 18  | 커밋 규칙                  | afternoon-store · checkin                      |
+| 19  | 병합 전 다른 에이전트 리뷰 | game-common-server(#27~#29)                    |
+| 20  | 공개 저장소의 기록         | game-common-server · afternoon-store · checkin |
 
 ---
 
@@ -198,6 +199,16 @@
 - **왜**: 코드를 쓴 에이전트는 자기 가정을 다시 보지 않는다. 리뷰어도 에이전트라서 틀릴 수 있으므로 안 고치는 이유를 답글로 남겨 사람이 판단하게 한다
 - **언제 바꾸나**: 리뷰어로 쓸 다른 에이전트가 없으면 이 장치를 빼고 4번에 기댄다. 병합 뒤 리뷰는 문제가 main에 이미 들어간 뒤에 나오므로 병합 전으로 옮긴다
 - **사례**: game-common-server는 #13~#25를 병합한 뒤에 리뷰해서 #26 하나로 모았다. 15건 중 "꼭 고칠 것" 3건이 main에 있었다(폐기한 키가 캐시 TTL 동안 통과 등). #27~#29는 병합 전에 리뷰했고 "꼭 고칠 것"을 1·3·1건 잡았다. #27에서는 워커가 리뷰 줄 6개 중 5개를 고치고, "CI에서 이전 버전 볼륨을 새 이미지로 갱신하는 검사"는 배포 전이라 갱신할 볼륨이 없다는 이유로 안 고쳤다
+
+## 20. 공개 저장소의 기록
+
+- **무엇**: 저장소에 남길 것과 저장소 밖에만 둘 것을 나눈다
+  - 저장소에 남긴다: 코드, 합격 기준, 결정 기록, 이슈·PR 본문, 운영 반영 필요 항목의 **이름**
+  - 저장소 밖에 둔다: 비밀값 자체, 인프라 식별자(계정·인스턴스 ID, 접속 주소), 개인 사정(소속, 일정, 연락처), 개인 메모. 로컬에만 둘 파일은 `.gitignore`의 `local/`에 넣는다
+  - `AGENTS.md`의 안전 규칙에 한 줄 넣는다: "공개 저장소다. 실제 운영 주소, 개인정보, 접속 정보를 코드·문서·이슈·PR에 쓰지 않는다"
+- **왜**: 이슈, PR 본문, git 기록은 한 번 올리면 지워도 남는다. 에이전트는 작업 중에 본 값을 문서에 그대로 옮긴다
+- **언제 바꾸나**: 비공개 저장소라도 공개할 수 있는 저장소라면 처음부터 같이 쓴다. 공개로 바꾸기 전에는 git 기록과 이슈·PR 본문까지 훑고, 문제가 기록에 있으면 고쳐 쓰기 전에 소유자와 정한다
+- **사례**: game-common-server는 안전 규칙에 위 문장을 두었고, afternoon-store는 "공개해도 되는 내용만 쓴다. 개인 메모는 저장소 밖에 둔다"를 두었다. checkin은 `.gitignore`에 `local/`, `TODO.md`, 개인 정보가 든 생성 데이터를 넣고 시드에 실제 멤버 데이터를 금지했다. PR의 "운영 반영 필요"에는 시크릿 이름만 적는다(17번). game-common-server #29의 리뷰는 새 줄·PR 본문·커밋 메시지에 금지된 정보가 없는지도 확인했다
 
 ---
 
