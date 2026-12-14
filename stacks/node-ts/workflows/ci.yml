@@ -1,6 +1,7 @@
 # PR마다 check를 돈다. main 브랜치 보호에서 이 job(check)을 필수로 건다.
 # 단계 이름은 한국어로 둔다. 실패한 곳이 바로 보인다.
-# 테스트에 DB가 필요하면 services에 postgres를 켜고 DATABASE_URL을 준다(아래 주석).
+# 테스트에 DB·Redis가 필요하면 services에 postgres(redis)를 켜고 DATABASE_URL(REDIS_URL)을 준다(아래 주석).
+# 서버가 Docker Compose로 뜨면 stacks/compose/README.md의 compose job도 더한다.
 # 브라우저 테스트는 stacks/playwright/README.md의 e2e job을 이 파일에 더한다.
 name: ci
 
@@ -34,8 +35,18 @@ jobs:
     #       --health-interval 5s
     #       --health-timeout 5s
     #       --health-retries 10
+    #   redis: # Redis를 쓰는 서버만
+    #     image: redis:7
+    #     ports:
+    #       - 6379:6379
+    #     options: >-
+    #       --health-cmd "redis-cli ping"
+    #       --health-interval 5s
+    #       --health-timeout 5s
+    #       --health-retries 10
     # env:
     #   DATABASE_URL: postgres://postgres:postgres@localhost:5432/app_test
+    #   REDIS_URL: redis://localhost:6379
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-node@v7

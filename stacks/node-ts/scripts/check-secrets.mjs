@@ -26,6 +26,9 @@ const rules = [
   { name: "OpenAI API 키", pattern: /\bsk-(?:proj-)?[A-Za-z0-9_-]{32,}/ },
   { name: "AWS 액세스 키", pattern: /\bAKIA[0-9A-Z]{16}\b/ },
   { name: "개인 키", pattern: /-----BEGIN [A-Z ]*PRIVATE KEY-----/ },
+  // 프로젝트가 직접 발급하는 키는 형식을 그대로 더한다(PLAYBOOK 6번). 위 규칙은 외부 서비스의 키만 안다.
+  // 예: 접두사 gcs_ + base64url 43자. 문서의 gcs_... 자리표시자는 통과하고 실제 길이만 막는다.
+  // { name: "이 서버가 발급한 키", pattern: /\bgcs_[A-Za-z0-9_-]{43}(?![A-Za-z0-9_-])/ },
   {
     name: "비밀번호가 든 DB 주소",
     // 로컬·CI 컨테이너(localhost, 127.0.0.1, postgres)는 허용한다

@@ -1,6 +1,6 @@
 # node-ts
 
-검증: afternoon-store (npm 워크스페이스, NestJS + Vite, Node 22)
+검증: afternoon-store (npm 워크스페이스, NestJS + Vite, Node 22) · game-common-server (NestJS, PostgreSQL·Redis 서비스 컨테이너, 발급 키 규칙)
 
 PLAYBOOK 5·6·7·8번 장치다.
 
@@ -44,5 +44,6 @@ echo 22 > .nvmrc
 - **기존 위반 정리와 도구 추가는 다른 커밋**으로 한다
 - `eslint.config.mjs`는 한 번에 바꾸지 않는다. 지금 설정에 `no-floating-promises`, `no-misused-promises`부터 하나씩 더한다(PLAYBOOK 8번)
 - 공개된 값(로컬 Supabase 데모 키 등)은 `check-secrets.mjs`의 `allow`에 넣는다
+- **프로젝트가 직접 발급하는 키**(게임 키, API 키 등)는 `rules`에 형식을 더한다. 주석으로 둔 예(`gcs_` + 43자)를 프로젝트의 접두사와 길이로 바꾼다. 발급 코드(`src/…/game-key.ts` 같은 곳)의 형식과 같은지 보고, **합성 값으로 막히는지, 문서의 자리표시자는 통과하는지** 확인한다
 - React 프로젝트는 `eslint-plugin-react-hooks`, `eslint-plugin-react-refresh`를 그대로 두고 그 위에 더한다
 - Deno 코드(Supabase Edge Function 등)는 ESLint 대상에서 빼고 `deno lint`·`deno check`로 따로 돌린다
