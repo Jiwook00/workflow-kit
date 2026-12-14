@@ -1,0 +1,40 @@
+# 키트 자체의 검사. 문서와 설정 파일의 포맷, 설치 스크립트가 실제로 링크를 거는지 본다.
+name: ci
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    name: check
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+      - name: 포맷
+        run: npx --yes prettier@3.10.1 --check .
+      - name: 설치 스크립트 문법
+        run: sh -n install.sh
+      - name: 설치 스크립트가 스킬을 링크한다
+        run: |
+          export HOME="$(mktemp -d)"
+          sh install.sh
+          sh install.sh
+          for dir in .claude .agents; do
+            test -f "$HOME/$dir/skills/adopt-workflow/SKILL.md"
+          done
+          kit=$(cd "$(dirname "$(readlink -f "$HOME/.claude/skills/adopt-workflow/SKILL.md")")/../.." && pwd)
+          test "$kit" = "$GITHUB_WORKSPACE"
+          test -f "$kit/PLAYBOOK.md"
