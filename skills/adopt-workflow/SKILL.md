@@ -115,7 +115,7 @@ PLAYBOOK 장치마다 한 줄씩 쓴다.
 5. `npm run check`(또는 스택의 `check`)가 통과하는지 확인한다
 6. 첫 커밋: `chore: 저장소 뼈대와 에이전트 규칙, CI 추가`
 7. 합격 기준 첫 판은 사용자와 같이 쓴다. 혼자 지어내지 않는다
-8. 저장소를 공개할 것이면 PLAYBOOK 20번대로 `AGENTS.md` 안전 규칙에 공개 저장소 문장을 두고, `LICENSE`를 사용자와 정한다
+8. 저장소를 공개할 것이면 PLAYBOOK 20번대로 `AGENTS.md` 안전 규칙에 공개 저장소 문장을 두고, 루트 `.gitignore`에 `/local/`을 넣고, `LICENSE`를 사용자와 정한다
 
 ---
 
