@@ -13,6 +13,8 @@ PLAYBOOK 7·9번 장치의 선택 항목이다. 서버가 Docker Compose로 뜨�
 
 ## CI job
 
+서버 서비스에 Compose `healthcheck`가 있어야 `up --wait`가 서버 준비를 기다린다(game-common-server `compose.yaml`은 `/health`를 확인하는 healthcheck를 둔다). 그래도 응답 형식이나 시작 시점 때문에 실패하지 않게, `/health` 확인은 30회(최대 60초) 다시 시도하고 JSON을 `jq`로 읽는다. game-common-server의 원본은 `grep -q '"status":"ok"'`로 한 번 확인하며, 다시 시도하는 이 형태는 모의 서버로만 확인했고 CI 전체를 다시 돌려 보지는 않았다.
+
 `stacks/node-ts/workflows/ci.yml`의 `jobs:` 아래에 더하고, main 보호의 필수 체크에 `compose`를 건다. 이름, 도메인, 환경 변수는 프로젝트에 맞게 바꾼다.
 
 ```yaml
@@ -27,8 +29,12 @@ compose:
       run: docker compose up --build --detach --wait
     - name: /health 확인
       run: |
-        curl --fail --silent --show-error http://localhost:3000/health | tee health.json
-        grep -q '"status":"ok"' health.json
+        for i in $(seq 1 30); do
+          curl --fail --silent --output health.json http://localhost:3000/health && break
+          sleep 2
+        done
+        cat health.json
+        jq -e '.status == "ok"' health.json
     - name: 실패하면 서버 로그 보기
       if: failure()
       run: docker compose logs
