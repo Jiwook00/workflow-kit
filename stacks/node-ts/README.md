@@ -19,11 +19,11 @@ PLAYBOOK 5·6·7·8번 장치다.
 ## 설치
 
 ```sh
-npm i -D prettier eslint @eslint/js typescript-eslint globals husky lint-staged
+npm i -D prettier eslint @eslint/js typescript-eslint globals husky lint-staged typescript @types/node@22
 echo 22 > .nvmrc
 ```
 
-`tsconfig.json`에는 `"strict": true`, `"noUncheckedIndexedAccess": true`를 켜고, **`scripts/`와 루트의 `*.mjs`도 `include`에 넣는다**(`"allowJs": true`, `"checkJs": true`). 타입 정보를 쓰는 ESLint는 tsconfig에 없는 파일을 `was not found by the project service`로 거절하므로, 빠뜨리면 `eslint.config.mjs`와 `scripts/*.mjs`에서 `npm run lint`가 실패한다(새 저장소에 적용해 보고 확인했다).
+`tsconfig.json`에는 `"strict": true`, `"noUncheckedIndexedAccess": true`를 켜고, **`scripts/`와 루트의 `*.mjs`, 테스트 폴더도 `include`에 넣고** `"types": ["node"]`를 둔다(`"allowJs": true`, `"checkJs": true`). 타입 정보를 쓰는 ESLint는 tsconfig에 없는 파일을 `was not found by the project service`로 거절하므로, 빠뜨리면 `eslint.config.mjs`, `scripts/*.mjs`, 테스트 파일에서 `npm run lint`가 실패한다. `typescript`와 `@types/node`가 없거나 `types`가 빠지면 `npm run typecheck`가 Node 내장 모듈과 `process`를 찾지 못한다(새 저장소에 적용해 보고 확인했다).
 
 ```json
 {
@@ -32,9 +32,10 @@ echo 22 > .nvmrc
     "noUncheckedIndexedAccess": true,
     "allowJs": true,
     "checkJs": true,
+    "types": ["node"],
     "noEmit": true
   },
-  "include": ["src", "scripts", "*.mjs"]
+  "include": ["src", "test", "scripts", "*.mjs"]
 }
 ```
 
