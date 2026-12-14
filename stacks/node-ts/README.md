@@ -23,7 +23,20 @@ npm i -D prettier eslint @eslint/js typescript-eslint globals husky lint-staged
 echo 22 > .nvmrc
 ```
 
-`tsconfig`에는 `"strict": true`, `"noUncheckedIndexedAccess": true`를 켠다.
+`tsconfig.json`에는 `"strict": true`, `"noUncheckedIndexedAccess": true`를 켜고, **`scripts/`와 루트의 `*.mjs`도 `include`에 넣는다**(`"allowJs": true`, `"checkJs": true`). 타입 정보를 쓰는 ESLint는 tsconfig에 없는 파일을 `was not found by the project service`로 거절하므로, 빠뜨리면 `eslint.config.mjs`와 `scripts/*.mjs`에서 `npm run lint`가 실패한다(새 저장소에 적용해 보고 확인했다).
+
+```json
+{
+  "compilerOptions": {
+    "strict": true,
+    "noUncheckedIndexedAccess": true,
+    "allowJs": true,
+    "checkJs": true,
+    "noEmit": true
+  },
+  "include": ["src", "scripts", "*.mjs"]
+}
+```
 
 ## 기존 프로젝트에 넣을 때
 
