@@ -1,6 +1,6 @@
 # package.json에 합칠 것
 
-`test`는 프로젝트의 테스트 도구로 바꾼다(Vitest라면 `vitest run`). 테스트가 아직 없으면 `check`에서 `npm test`를 빼고 시작한다.
+`test`는 프로젝트의 테스트 도구로 바꾼다(Vitest라면 `vitest run`). 테스트가 아직 없으면 `check`에서 `npm test`를 빼고 시작한다. `workflows/ci.yml`은 `npm run build`도 부르므로 빌드 스크립트가 없으면 그 단계를 뺀다.
 
 ```json
 {
